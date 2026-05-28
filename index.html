@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bộ giả lập kịch bản tài chính doanh nghiệp chuyên nghiệp dành cho CEO và chủ doanh nghiệp. Chơi thử trước khi chi thật.">
+    <title>Financial Scenario Simulator | HCW Vietnam</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Local Chart.js for offline capability and speed -->
+    <script src="chart.js"></script>
+    
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Top Navigation / Tab System -->
+        <nav class="top-nav-bar">
+            <div class="nav-tabs">
+                <a href="#" class="nav-tab" id="tab-forecast">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18"/>
+                        <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+                    </svg>
+                    <span>Dự báo P&L</span>
+                </a>
+                <a href="#" class="nav-tab" id="tab-dashboard">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="9"/>
+                        <rect x="14" y="3" width="7" height="5"/>
+                        <rect x="14" y="12" width="7" height="9"/>
+                        <rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span>Dashboard P&L</span>
+                </a>
+                <a href="#" class="nav-tab" id="tab-bep">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="22" y1="12" x2="18" y2="12"/>
+                        <line x1="6" y1="12" x2="2" y2="12"/>
+                        <line x1="12" y1="6" x2="12" y2="2"/>
+                        <line x1="12" y1="22" x2="12" y2="18"/>
+                    </svg>
+                    <span>Điểm Hòa Vốn</span>
+                </a>
+                <a href="#" class="nav-tab active" id="tab-simulator">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" y1="21" x2="4" y2="14"/>
+                        <line x1="4" y1="10" x2="4" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12" y2="3"/>
+                        <line x1="20" y1="21" x2="20" y2="16"/>
+                        <line x1="20" y1="12" x2="20" y2="3"/>
+                        <line x1="1" y1="14" x2="7" y2="14"/>
+                        <line x1="9" y1="8" x2="15" y2="8"/>
+                        <line x1="17" y1="16" x2="23" y2="16"/>
+                    </svg>
+                    <span>Giả định Tài chính</span>
+                </a>
+            </div>
+            
+            <div class="nav-actions">
+                <div class="year-select-wrapper">
+                    <select id="sel-year" class="year-select">
+                        <option value="2026">Năm 2026</option>
+                        <option value="2027">Năm 2027</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Dashboard Card Panel -->
+        <main class="dashboard-panel">
+            
+            <!-- Dashboard Main Header -->
+            <header class="dashboard-header">
+                <div class="header-titles">
+                    <h2>Financial Scenario Simulator</h2>
+                    <p>Điều chỉnh các biến số bên dưới để mô phỏng sự biến động của P&L và Điểm hòa vốn.</p>
+                </div>
+                
+                <div class="header-buttons">
+                    <div class="toggle-group">
+                        <button id="btn-base-plan" class="btn-toggle active">Base: Kế hoạch</button>
+                        <button id="btn-base-actual" class="btn-toggle">Base: Thực đạt</button>
+                    </div>
+                    <!-- Settings Button for Direct Baseline Data Config -->
+                    <button id="btn-open-config" class="btn-restore btn-accent-blue">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span>Cấu hình số gốc (Base)</span>
+                    </button>
+                    
+                    <button id="btn-reset-simulator" class="btn-restore">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                        </svg>
+                        <span>Khôi phục</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 8 Metrics KPI Grid (Exactly as Screenshot) -->
+            <section class="metrics-grid">
+                
+                <!-- Row 1 -->
+                <!-- Card 1: Gross Profit -->
+                <div class="metric-card">
+                    <span class="card-title">LỢI NHUẬN GỘP</span>
+                    <div class="card-values">
+                        <h3 id="val-gross-profit">30.3B</h3>
+                        <span class="val-badge text-green" id="badge-gross-profit">+0.0%</span>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-gross-profit">30.3B</span></span>
+                </div>
+
+                <!-- Card 2: Gross Margin % -->
+                <div class="metric-card">
+                    <span class="card-title">BIÊN LN GỘP</span>
+                    <div class="card-values">
+                        <h3 id="val-gross-margin">49.9%</h3>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-gross-margin">49.9%</span></span>
+                </div>
+
+                <!-- Card 3: Net Profit (HIGHLIGHTED IN VIOLET/BLUE IN SCREENSHOT) -->
+                <div class="metric-card highlighted-card">
+                    <span class="card-title">LỢI NHUẬN RÒNG</span>
+                    <div class="card-values">
+                        <h3 id="val-net-profit">6.8B</h3>
+                        <span class="val-badge badge-glow text-purple" id="badge-net-profit">+0.0%</span>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-net-profit">6.8B</span></span>
+                </div>
+
+                <!-- Card 4: Net Margin % -->
+                <div class="metric-card">
+                    <span class="card-title">BIÊN LN RÒNG</span>
+                    <div class="card-values">
+                        <h3 id="val-net-margin">11.3%</h3>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-net-margin">11.3%</span></span>
+                </div>
+
+                <!-- Row 2 -->
+                <!-- Card 5: Total Fixed Costs -->
+                <div class="metric-card">
+                    <span class="card-title">TỔNG ĐỊNH PHÍ (FC)</span>
+                    <div class="card-values">
+                        <h3 id="val-fixed-costs">17.1B</h3>
+                        <span class="val-badge text-green" id="badge-fixed-costs">0.0%</span>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-fixed-costs">17.1B</span></span>
+                </div>
+
+                <!-- Card 6: Total Variable Costs -->
+                <div class="metric-card">
+                    <span class="card-title">TỔNG BIẾN PHÍ (VC)</span>
+                    <div class="card-values">
+                        <h3 id="val-variable-costs">36.8B</h3>
+                        <span class="val-badge text-green" id="badge-variable-costs">0.0%</span>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-variable-costs">36.8B</span></span>
+                </div>
+
+                <!-- Card 7: Break-Even Point -->
+                <div class="metric-card highlighted-bep-card">
+                    <span class="card-title">ĐIỂM HÒA VỐN (BEP)</span>
+                    <div class="card-values">
+                        <h3 id="val-bep">43.4B</h3>
+                        <span class="val-badge text-purple" id="badge-bep">0.0%</span>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-bep">43.4B</span></span>
+                </div>
+
+                <!-- Card 8: Break-Even Month -->
+                <div class="metric-card">
+                    <span class="card-title">HÒA VỐN CHẠM (THÁNG)</span>
+                    <div class="card-values">
+                        <h3 id="val-bep-month">8.6</h3>
+                    </div>
+                    <span class="card-baseline">Base: <span id="base-bep-month">8.6</span></span>
+                </div>
+
+            </section>
+
+            <!-- side-by-side charts exactly like screenshot -->
+            <section class="charts-section">
+                <!-- Chart 1: Profitability Bar Chart -->
+                <div class="chart-container-box">
+                    <h4>MÔ HÌNH KHẢ NĂNG SINH LỜI (PROFITABILITY)</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-profitability"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Cost & BEP Chart -->
+                <div class="chart-container-box">
+                    <h4>MÔ HÌNH CHI PHÍ & HÒA VỐN (COST & BEP)</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-cost-bep"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section Title for Inputs -->
+            <div class="section-divider">
+                <svg class="icon-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span>BẢNG TINH CHỈNH BIẾN SỐ ĐẦU VÀO</span>
+            </div>
+
+            <!-- Interactive Inputs Cards 3-Columns Grid (Exactly as Screenshot 2) -->
+            <section class="inputs-grid">
+                
+                <!-- Column 1: Revenue (Doanh Thu) -->
+                <div class="input-col-card card-green">
+                    <header class="col-card-header">
+                        <div class="col-title">
+                            <span class="col-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="1" x2="12" y2="23"/>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                            </span>
+                            <h3>Doanh Thu</h3>
+                        </div>
+                        <div class="col-header-right">
+                            <!-- Dropdown trigger -->
+                            <div class="dropdown-trigger-container">
+                                <span class="pct-dropdown" id="lbl-pct-rev" data-dropdown="dropdown-rev">0% <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                <div class="dropdown-menu-box" id="dropdown-rev">
+                                    <div class="dropdown-option" data-value="-20">-20%</div>
+                                    <div class="dropdown-option" data-value="-10">-10%</div>
+                                    <div class="dropdown-option" data-value="0">0% (Gốc)</div>
+                                    <div class="dropdown-option" data-value="10">+10%</div>
+                                    <div class="dropdown-option" data-value="20">+20%</div>
+                                    <div class="dropdown-option" data-value="50">+50%</div>
+                                    <div class="dropdown-option" data-value="100">+100%</div>
+                                </div>
+                            </div>
+                            <span class="baseline-val click-to-edit" data-field="revenue" id="lbl-base-rev">→ 60.7B</span>
+                        </div>
+                    </header>
+                    <div class="col-card-body">
+                        <div class="slider-box">
+                            <input type="range" id="sld-rev" min="-50" max="100" value="0" class="custom-slider slider-green">
+                            <div class="slider-labels">
+                                <span>-50%</span>
+                                <span>0%</span>
+                                <span>+100%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-footer-info">
+                            <span>Giá trị mô phỏng: <strong class="text-green" id="lbl-sim-rev-val">60.7B</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: COGS (Giá Vốn Hàng Bán) -->
+                <div class="input-col-card card-orange">
+                    <header class="col-card-header">
+                        <div class="col-title">
+                            <span class="col-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                </svg>
+                            </span>
+                            <h3>Giá Vốn Hàng Bán (COGS)</h3>
+                        </div>
+                        <div class="col-header-right">
+                            <div class="dropdown-trigger-container">
+                                <span class="pct-dropdown" id="lbl-pct-cogs" data-dropdown="dropdown-cogs">0% <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                <div class="dropdown-menu-box" id="dropdown-cogs">
+                                    <div class="dropdown-option" data-value="-20">-20%</div>
+                                    <div class="dropdown-option" data-value="-10">-10%</div>
+                                    <div class="dropdown-option" data-value="0">0% (Gốc)</div>
+                                    <div class="dropdown-option" data-value="10">+10%</div>
+                                    <div class="dropdown-option" data-value="20">+20%</div>
+                                </div>
+                            </div>
+                            <span class="baseline-val click-to-edit" data-field="cogs" id="lbl-base-cogs">→ 30.4B</span>
+                        </div>
+                    </header>
+                    <div class="col-card-body">
+                        <div class="slider-box">
+                            <input type="range" id="sld-cogs" min="-50" max="50" value="0" class="custom-slider slider-orange">
+                            <div class="slider-labels">
+                                <span>-50%</span>
+                                <span>0%</span>
+                                <span>+50%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-footer-info">
+                            <span>Tỷ lệ COGS mô phỏng: <strong class="text-orange" id="lbl-sim-cogs-pct">50.1%</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: OPEX (Chi Phí Hoạt Động) -->
+                <div class="input-col-card card-blue expandable-card">
+                    <header class="col-card-header">
+                        <div class="col-title">
+                            <span class="col-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </span>
+                            <h3>Chi Phí Hoạt Động (OPEX)</h3>
+                        </div>
+                        <div class="col-header-right">
+                            <div class="dropdown-trigger-container">
+                                <span class="pct-dropdown active" id="lbl-pct-opex" data-dropdown="dropdown-opex">0% <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>
+                                <div class="dropdown-menu-box" id="dropdown-opex">
+                                    <div class="dropdown-option" data-value="-20">-20%</div>
+                                    <div class="dropdown-option" data-value="-10">-10%</div>
+                                    <div class="dropdown-option" data-value="0">0% (Gốc)</div>
+                                    <div class="dropdown-option" data-value="10">+10%</div>
+                                    <div class="dropdown-option" data-value="20">+20%</div>
+                                    <div class="dropdown-option" data-value="50">+50%</div>
+                                    <div class="dropdown-option" data-value="100">+100%</div>
+                                </div>
+                            </div>
+                            <span class="baseline-val" id="lbl-base-opex">→ 23.1B</span>
+                        </div>
+                    </header>
+                    <div class="col-card-body scrollable-body">
+                        
+                        <!-- Master OPEX Slider at the top -->
+                        <div class="master-slider-wrapper">
+                            <input type="range" id="sld-opex" min="-40" max="100" value="0" class="custom-slider slider-blue">
+                            <div class="slider-labels">
+                                <span>-40%</span>
+                                <span>0%</span>
+                                <span>+100%</span>
+                            </div>
+                        </div>
+
+                        <!-- Sub-categories List -->
+                        <div class="sub-categories-list">
+                            
+                            <!-- Sub 1: Shipping Cost -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Chi phí vận chuyển</span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-shipping-cost">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="shippingCost" id="lbl-base-shipping-cost">→ 579.0M</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-shipping-cost" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 2: Shipping Revenue Collected -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>DT cước vận chuyển thu lại <span class="badge-discount">Giảm trừ</span></span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-shipping-rev">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="shippingRev" id="lbl-base-shipping-rev">→ -1.0B</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-shipping-rev" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 3: Labor / Salaries -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Chi phí nhân công</span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-labor">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="labor" id="lbl-base-labor">→ 1.7B</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-labor" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 4: Advertising / Commission -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Chi phí quảng cáo (hoa hồng)</span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-advertising">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="advertising" id="lbl-base-advertising">→ 2.9B</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-advertising" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 5: Packaging -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Chi phí bao bì, đóng gói</span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-packaging">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="packaging" id="lbl-base-packaging">→ 282.2M</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-packaging" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 6: Rent -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Chi phí mặt bằng</span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-rent">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="rent" id="lbl-base-rent">→ 513.7M</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-rent" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 7: Other Operations -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Chi phí nghiệp vụ khác</span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-other-opex">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="otherOpex" id="lbl-base-other-opex">→ 398.9M</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-other-opex" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 8: Supplier Marketing Packages -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Bán gói Marketing cho NCC <span class="badge-discount">Giảm trừ</span></span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-marketing-sales">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="marketingSales" id="lbl-base-marketing-sales">→ -156.7M</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-marketing-sales" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 9: Shipping Partner Discount -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Đối tác vận chuyển chiết khấu <span class="badge-discount">Giảm trừ</span></span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-shipping-discount">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="shippingDiscount" id="lbl-base-shipping-discount">→ 0đ</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-shipping-discount" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                            <!-- Sub 10: Supplier Sales Bonus -->
+                            <div class="sub-item">
+                                <div class="sub-info">
+                                    <span>Thưởng Doanh số NCC+CTKM <span class="badge-discount">Giảm trừ</span></span>
+                                    <div class="sub-vals">
+                                        <span class="sub-pct" id="lbl-pct-supplier-bonus">0%</span>
+                                        <span class="sub-base click-to-edit" data-field="supplierBonus" id="lbl-base-supplier-bonus">→ -551.2M</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="sld-supplier-bonus" min="-50" max="200" value="0" class="sub-slider">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Bottom Row (Small widgets for Financial Income / Expenses) -->
+            <section class="bottom-inputs-row">
+                <!-- Widget 1: Financial Income -->
+                <div class="mini-input-card card-green">
+                    <header class="mini-header">
+                        <div class="mini-title">
+                            <span class="mini-icon">🏛️</span>
+                            <h3>Thu Nhập Tài Chính</h3>
+                        </div>
+                        <div class="mini-vals">
+                            <span class="pct-badge" id="lbl-pct-fin-inc">0%</span>
+                            <span class="base-val click-to-edit" data-field="finIncome" id="lbl-base-fin-inc">→ 1.4B</span>
+                        </div>
+                    </header>
+                    <div class="mini-body">
+                        <input type="range" id="sld-fin-inc" min="-50" max="200" value="0" class="mini-slider slider-green">
+                    </div>
+                </div>
+
+                <!-- Widget 2: Financial Cost -->
+                <div class="mini-input-card card-red">
+                    <header class="mini-header">
+                        <div class="mini-title">
+                            <span class="mini-icon">💸</span>
+                            <h3>Chi Phí Tài Chính</h3>
+                        </div>
+                        <div class="mini-vals">
+                            <span class="pct-badge text-red" id="lbl-pct-fin-exp">0%</span>
+                            <span class="base-val click-to-edit" data-field="finExpense" id="lbl-base-fin-exp">→ 400.0M</span>
+                        </div>
+                    </header>
+                    <div class="mini-body">
+                        <input type="range" id="sld-fin-exp" min="-50" max="200" value="0" class="mini-slider slider-red">
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Trợ lý Phân tích Kịch bản (Insight Assistant) -->
+            <section class="analysis-box">
+                <div class="analysis-header">
+                    <div class="pulse-indicator" id="insight-pulse"></div>
+                    <h3>TRỢ LÝ PHÂN TÍCH CHIẾN LƯỢC TÀI CHÍNH</h3>
+                </div>
+                <div class="analysis-content">
+                    <div class="analysis-metric">
+                        <span class="box-label">Ngưỡng An Toàn Doanh Thu</span>
+                        <h4 id="lbl-insight-safety-margin" class="text-green">+0.0% (Còn dư 0B)</h4>
+                        <p id="lbl-insight-safety-desc">Mức doanh thu kịch bản đang cao hơn điểm hòa vốn.</p>
+                    </div>
+                    <div class="analysis-text" id="lbl-insight-text">
+                        Doanh nghiệp đang hoạt động ổn định trong vùng an toàn tài chính. Kéo thanh trượt để giả lập các tình huống biến động chi phí!
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 Giao diện Giả lập Tài chính Fahasa.com</p>
+            <p>Hotline: 1900636467 | <a href="https://www.fahasa.com" target="_blank">www.fahasa.com</a></p>
+        </footer>
+    </div>
+
+    <!-- Modals for settings baseline configuration -->
+    <div class="modal-overlay" id="modal-config">
+        <div class="modal-card">
+            <header class="modal-header">
+                <h3>⚙️ CẤU HÌNH SỐ LIỆU TÀI CHÍNH THỰC TẾ (BASE VALUE)</h3>
+                <button class="btn-close-modal" id="btn-close-config">&times;</button>
+            </header>
+            <div class="modal-body">
+                <p class="modal-desc">Điều chỉnh các chỉ số thực tế của doanh nghiệp để làm mốc đối chiếu gốc. Hãy nhập số đầy đủ (ví dụ: Doanh thu 60.7 tỷ thì nhập 60700000000).</p>
+                <div class="modal-form-grid">
+                    <div class="form-item">
+                        <label for="cfg-revenue">Doanh thu bán hàng hoá (VND)</label>
+                        <input type="text" id="cfg-revenue" value="17,910,737,803">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-cogs">Giá vốn hàng bán (VND)</label>
+                        <input type="text" id="cfg-cogs" value="13,265,182,126">
+                    </div>
+                    <div class="form-item-divider">Chi phí hoạt động (OPEX) tháng</div>
+                    <div class="form-item">
+                        <label for="cfg-shipping-cost">Chi phí vận chuyển (VND)</label>
+                        <input type="text" id="cfg-shipping-cost" value="578,961,822">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-shipping-rev">DT cước vận chuyển thu lại (VND) <span style="color:var(--color-green); font-size:10px; font-weight:600;">(Giảm trừ - nhập số âm)</span></label>
+                        <input type="text" id="cfg-shipping-rev" value="-1,038,670,498">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-labor">Chi phí nhân công (VND)</label>
+                        <input type="text" id="cfg-labor" value="1,698,387,097">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-advertising">Chi phí quảng cáo (hoa hồng) (VND)</label>
+                        <input type="text" id="cfg-advertising" value="2,890,412,091">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-packaging">Chi phí bao bì, đóng gói (VND)</label>
+                        <input type="text" id="cfg-packaging" value="282,193,548">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-rent">Chi phí mặt bằng (VND)</label>
+                        <input type="text" id="cfg-rent" value="513,696,774">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-other-opex">Chi phí nghiệp vụ khác (VND)</label>
+                        <input type="text" id="cfg-other-opex" value="398,903,226">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-marketing-sales">Bán gói Marketing cho NCC (VND) <span style="color:var(--color-green); font-size:10px; font-weight:600;">(Giảm trừ - nhập số âm)</span></label>
+                        <input type="text" id="cfg-marketing-sales" value="-156,653,226">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-shipping-discount">Đối tác vận chuyển chiết khấu (VND) <span style="color:var(--color-green); font-size:10px; font-weight:600;">(Giảm trừ - nhập số âm nếu có)</span></label>
+                        <input type="text" id="cfg-shipping-discount" value="0">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-supplier-bonus">Thưởng Doanh số NCC+CTKM (VND) <span style="color:var(--color-green); font-size:10px; font-weight:600;">(Giảm trừ - nhập số âm)</span></label>
+                        <input type="text" id="cfg-supplier-bonus" value="-551,161,290">
+                    </div>
+                    <div class="form-item-divider">Các khoản tài chính khác</div>
+                    <div class="form-item">
+                        <label for="cfg-fininc">Thu nhập hoạt động khác (VND)</label>
+                        <input type="text" id="cfg-fininc" value="0">
+                    </div>
+                    <div class="form-item">
+                        <label for="cfg-finex">Chi phí hoạt động khác (VND)</label>
+                        <input type="text" id="cfg-finex" value="0">
+                    </div>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn-restore" id="btn-cancel-config">Hủy bỏ</button>
+                <button class="btn-primary" id="btn-save-config">Lưu & Áp Dụng</button>
+            </footer>
+        </div>
+    </div>
+    
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
